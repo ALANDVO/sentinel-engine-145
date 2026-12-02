@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-search-workflow
+platform-adapters
 
 ## Roadmap
 
@@ -50,7 +50,7 @@ Tests: `tests/test_search_workflow.py`
 
 ### platform-adapters — Platform adapters (Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu)
 
-Status: in_progress
+Status: done
 
 Acceptance:
 - Adapter base class and registry
