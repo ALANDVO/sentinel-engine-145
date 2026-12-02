@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "search-workflow",
+  "current_feature": "platform-adapters",
   "features": [
     {
       "id": "core-skeleton",
@@ -67,7 +67,7 @@
     {
       "id": "platform-adapters",
       "title": "Platform adapters (Twitter, Reddit, YouTube, GitHub, Bilibili, XiaoHongShu)",
-      "status": "in_progress",
+      "status": "done",
       "acceptance": [
         "Adapter base class and registry",
         "At least 3 platform adapters with mock implementations (Twitter, Reddit, YouTube)",

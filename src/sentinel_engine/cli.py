@@ -7,8 +7,9 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from sentinel_engine.config import get_config
 from sentinel_engine.channels import get_registry, SearchResult
+from sentinel_engine.adapters.base import AdapterRegistry
+from sentinel_engine.config import get_config
 
 app = typer.Typer(
     name="sentinel-engine",
@@ -55,6 +56,75 @@ def config_show() -> None:
         key_status = "set" if pc.api_key else "not set"
         console.print(f"  {platform}: {status}, API key: {key_status}")
 
+
+@app.command()
+def doctor() -> None:
+    """Check health of all platform adapters and channels."""
+    adapter_registry = AdapterRegistry()
+    from sentinel_engine.channels import get_registry as get_channel_registry
+
+    # Use the global registry if set, otherwise the empty one
+    global_registry = get_registry()
+    if global_registry is not None:
+        adapter_registry = global_registry
+    
+    channel_registry = get_channel_registry()
+
+    console = Console()
+
+    # Check adapter health
+    console.print("[bold]Adapter Health Check[/bold]")
+    table = Table(title="Platform Adapters")
+    table.add_column("Platform", style="cyan")
+    table.add_column("Status", style="green")
+    table.add_column("Active Backend", style="yellow")
+
+    for platform_name in adapter_registry.list_names():
+        adapter = adapter_registry.get(platform_name)
+        if adapter is not None:
+            healthy = adapter.health_check()
+            status = "healthy" if healthy else "unhealthy"
+            active_backend = adapter.platform_id
+        else:
+            status = "unknown"
+            active_backend = "N/A"
+        table.add_row(platform_name, status, active_backend)
+
+    console.print(table)
+    console.print()
+
+    # Check channel health
+    console.print("[bold]Channel Health Check[/bold]")
+    channels = channel_registry.list_all()
+    if channels:
+        channel_table = Table(title="Channels")
+        channel_table.add_column("Channel", style="cyan")
+        channel_table.add_column("Platform", style="green")
+        channel_table.add_column("Health", style="yellow")
+        for channel in channels:
+            healthy = channel.health_check()
+            status = "healthy" if healthy else "unhealthy"
+            channel_table.add_row(
+                channel.name,
+                channel.platform,
+                status,
+            )
+        console.print(channel_table)
+    else:
+        console.print("[italic]No channels registered.[/italic]")
+
+    console.print()
+
+    # Overall status
+    all_adapter_healthy = all(
+        adapter.health_check() for adapter in adapter_registry.get_all()
+    )
+    all_channel_healthy = all(
+        channel.health_check() for channel in channels
+    )
+    overall = "healthy" if all_adapter_healthy and all_channel_healthy else "issues found"
+    console.print(f"[bold overall]{overall}[/bold overall]")
+    
 
 @app.command()
 def search(query: str, limit: int = typer.Option(10, "--limit", "-l", help="Maximum results")) -> None:
