@@ -68,7 +68,7 @@ class Config(BaseSettings):
         return getattr(self, name.lower(), PlatformConfig())
 
 
-DEFAULT_CONFIG_PATH = Path.home() / ".config" / "sentinel-engine" / "config.yaml"
+DEFAULT_CONFIG_PATH = Path.home() / ".sentinel-engine" / "config.yaml"
 
 
 def get_config(config_path: Path | None = None) -> Config:

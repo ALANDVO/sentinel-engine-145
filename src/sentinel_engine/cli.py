@@ -9,7 +9,7 @@ from rich.table import Table
 
 from sentinel_engine.channels import get_registry, SearchResult
 from sentinel_engine.adapters.base import AdapterRegistry
-from sentinel_engine.config import get_config
+from sentinel_engine.config import get_config, Config, PlatformConfig, DEFAULT_CONFIG_PATH
 
 app = typer.Typer(
     name="sentinel-engine",
@@ -124,7 +124,7 @@ def doctor() -> None:
     )
     overall = "healthy" if all_adapter_healthy and all_channel_healthy else "issues found"
     console.print(f"[bold overall]{overall}[/bold overall]")
-    
+
 
 @app.command()
 def search(query: str, limit: int = typer.Option(10, "--limit", "-l", help="Maximum results")) -> None:
@@ -171,3 +171,56 @@ def search(query: str, limit: int = typer.Option(10, "--limit", "-l", help="Maxi
         console.print("Found {} results across {} platforms".format(len(unique_results), n_platforms))
     
     asyncio.run(_do_search())
+
+
+app_configure = typer.Typer(help="Configure Sentinel Engine settings")
+
+
+@app_configure.command()
+def platform(
+    platform_name: str = typer.Argument(help="Platform name (twitter, reddit, youtube, github, bilibili, xiaohongshu)"),
+    key: str = typer.Option(..., "--key", "-k", help="Config key to set (e.g., api_key)"),
+    value: str = typer.Option(..., "--value", "-v", help="Value to set"),
+) -> None:
+    """Set a configuration value for a platform."""
+    config = get_config()
+    platform_config = config.get_platform(platform_name)
+    
+    # Set the key on the platform config
+    if hasattr(platform_config, key):
+        setattr(platform_config, key, value)
+    else:
+        # Allow extra keys
+        platform_config.extra[key] = value
+    
+    # Save the config
+    config.save(DEFAULT_CONFIG_PATH)
+    typer.echo(f"Set {platform_name}.{key} = '{value}' and saved to {DEFAULT_CONFIG_PATH}")
+
+
+@app_configure.command()
+def general(
+    key: str = typer.Option(..., "--key", "-k", help="Config key to set"),
+    value: str = typer.Option(..., "--value", "-v", help="Value to set"),
+) -> None:
+    """Set a general configuration key."""
+    config = get_config()
+    
+    # Set the key on the config
+    if hasattr(config, key):
+        setattr(config, key, value)
+    else:
+        # Allow extra keys via model_dump
+        config.extra[key] = value
+    
+    # Save the config
+    config.save(DEFAULT_CONFIG_PATH)
+    typer.echo(f"Set general.{key} = '{value}' and saved to {DEFAULT_CONFIG_PATH}")
+
+
+def setup_configure(app: typer.Typer) -> None:
+    """Register the configure subcommands with the main app."""
+    app.add_typer(app_configure, name="configure", help="Configure Sentinel Engine settings")
+
+
+setup_configure(app)
