@@ -224,3 +224,44 @@ def setup_configure(app: typer.Typer) -> None:
 
 
 setup_configure(app)
+
+@app_configure.command()
+def env() -> None:
+    """Export configuration as environment variable statements."""
+    from pathlib import Path
+    from sentinel_engine.config import get_config
+    from rich.console import Console
+    
+    config = get_config()
+    console = Console()
+    
+    # Get all config values
+    data = config.model_dump(exclude_defaults=True, exclude_none=True)
+    
+    def to_env_name(key: str) -> str:
+        """Convert a config key to an environment variable name."""
+        parts = key.split(".")
+        if len(parts) > 1:
+            return "SENTINEL_" + "__".join(p.upper() for p in parts)
+        else:
+            return "SENTINEL_" + key.upper()
+    
+    def format_value(value: Any) -> str:
+        """Format a value for export statement."""
+        if isinstance(value, bool):
+            return str(value).lower()
+        elif isinstance(value, (int, float)):
+            return str(value)
+        elif isinstance(value, str):
+            escaped = value.replace("'", "'\\\\''")
+            return escaped
+        elif isinstance(value, Path):
+            return str(value)
+        else:
+            return str(value)
+    
+    # Process each top-level field
+    for key, value in data.items():
+        env_name = to_env_name(key)
+        formatted = format_value(value)
+        console.print(f"export {env_name}={formatted}")
