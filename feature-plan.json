@@ -87,14 +87,19 @@
     {
       "id": "config-management",
       "title": "Configuration management (YAML config, env vars, configure command)",
-      "status": "planned",
+      "status": "done",
       "acceptance": [
         "YAML config file at ~/.sentinel-engine/config.yaml",
         "CLI 'configure' command to set keys",
         "Environment variable export command"
       ],
-      "implementation": [],
-      "tests": []
+      "implementation": [
+        "src/sentinel_engine/config.py",
+        "src/sentinel_engine/cli.py"
+      ],
+      "tests": [
+        "tests/test_cli.py"
+      ]
     },
     {
       "id": "doctor-command",

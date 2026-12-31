@@ -28,3 +28,31 @@ def test_help_command() -> None:
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
     assert "AI agent internet access toolkit" in result.output
+
+
+def test_configure_platform_command() -> None:
+    """Test configure platform command sets and saves config."""
+    runner = CliRunner()
+    result = runner.invoke(app, [
+        'configure', 'platform', 'twitter', '--key', 'api_key', '--value', 'test-token-123'
+    ])
+    assert result.exit_code == 0
+    assert 'twitter.api_key' in result.output
+
+
+def test_configure_general_command() -> None:
+    """Test configure general command sets and saves config."""
+    runner = CliRunner()
+    result = runner.invoke(app, [
+        'configure', 'general', '--key', 'log_level', '--value', 'DEBUG'
+    ])
+    assert result.exit_code == 0
+    assert 'log_level' in result.output
+
+
+def test_env_command_exports_variables() -> None:
+    """Test configure env command exports environment variables."""
+    runner = CliRunner()
+    result = runner.invoke(app, ['configure', 'env'])
+    assert result.exit_code == 0
+    assert 'export SENTINEL_' in result.output
