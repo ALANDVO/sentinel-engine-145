@@ -63,12 +63,16 @@ Tests: `tests/test_adapters.py`
 
 ### config-management — Configuration management (YAML config, env vars, configure command)
 
-Status: planned
+Status: done
 
 Acceptance:
 - YAML config file at ~/.sentinel-engine/config.yaml
 - CLI 'configure' command to set keys
 - Environment variable export command
+
+Implementation: `src/sentinel_engine/config.py`, `src/sentinel_engine/cli.py`
+
+Tests: `tests/test_cli.py`
 
 ### doctor-command — Doctor command for health checks
 
